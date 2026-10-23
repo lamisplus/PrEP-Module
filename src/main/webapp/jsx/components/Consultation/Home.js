@@ -359,7 +359,7 @@ const ClinicVisit = (props) => {
     if (!currentDate) return;
     try {
       const response = await axios.get(
-        `${baseUrl}prep-followup-visit/checkEnableCab/${
+        `${baseUrl}prep-followup-visit/check-cab-la/${
           props.patientObj.personId || props.patientObj.id
         }/${currentDate}`,
         { headers: { Authorization: `Bearer ${token}` } }

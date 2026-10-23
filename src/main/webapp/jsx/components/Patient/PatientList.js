@@ -204,11 +204,6 @@ const EntryPointCard = ({ entry, onSelect, disabled, disabledReason }) => {
 const EnrollPatientButton = ({ row }) => {
   const history = useHistory();
   const [open, setOpen] = useState(false);
-  const [activeStatus, setActiveStatus] = useState({
-    prep: false,
-    pep: false,
-    loaded: false,
-  });
   const [loading, setLoading] = useState(false);
   // True only when the user clicked before the prefetch landed — drives the
   // button's transient "Checking…" state. Background prefetch never sets this,
@@ -219,39 +214,13 @@ const EnrollPatientButton = ({ row }) => {
   // Guards against duplicate in-flight requests (prefetch vs. an early click).
   const fetchingRef = useRef(false);
 
-  // Resolve active-enrollment status from the backend. Cached after the first
-  // success so the modal can open instantly in its final state — no jarring
-  // spinner→content (or picker→active) switch inside the dialog.
-  // Active-enrollment status is now shipped ON the grid row (computed server-side
-  // by person_uuid), so we read it DIRECTLY — no round-trip. A client with an
-  // active, not-yet-discontinued initiation on an arm is blocked there; a new
-  // client (no initiation → both flags false/absent) can enroll.
-  const fetchStatus = () => {
-    if (activeStatus.loaded) return;
-    setActiveStatus({
-      prep: !!row?.isCurrentStatusInterruptedPrep,
-      pep: !!row?.isCurrentStatusInterruptedPep,
-      loaded: true,
-    });
-  };
-
-  // Prefetch on mount so an active patient shows the red-orange blocked modal
-  // the instant the user clicks — no visible state switch.
-  useEffect(() => {
-    fetchStatus();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const handleOpen = () => {
-    // Status is read synchronously from the row, so we can resolve + open in one
-    // click (no async wait / "Checking…" state needed).
-    fetchStatus();
     setOpen(true);
   };
 
-  const blockedArm = activeStatus.prep
+  const blockedArm = row?.isCurrentStatusInterruptedPrep
     ? "PrEP"
-    : activeStatus.pep
+    : row?.isCurrentStatusInterruptedPep
     ? "PEP"
     : null;
 
@@ -343,12 +312,7 @@ const EnrollPatientButton = ({ row }) => {
         <DialogTitle
           disableTypography
           style={{
-            background:
-              !activeStatus.loaded
-                ? BRAND_BLUE
-                : blockedArm
-                ? "#F44336"
-                : BRAND_BLUE,
+            background: blockedArm ? "#F44336" : BRAND_BLUE,
             color: "#fff",
             padding: "0.75rem 1rem",
             display: "flex",
@@ -357,11 +321,7 @@ const EnrollPatientButton = ({ row }) => {
           }}
         >
           <span style={{ fontSize: "1rem", fontWeight: 600 }}>
-            {!activeStatus.loaded
-              ? "Loading…"
-              : blockedArm
-              ? "Active Enrollment"
-              : "Select Enrollment Type"}
+            {blockedArm ? "Active Enrollment" : "Select Enrollment Type"}
           </span>
           <IconButton
             size="small"
@@ -372,7 +332,7 @@ const EnrollPatientButton = ({ row }) => {
           </IconButton>
         </DialogTitle>
         <DialogContent style={{ padding: "1.25rem" }}>
-          {loading || !activeStatus.loaded ? (
+          {loading ? (
             <div
               style={{
                 display: "flex",
