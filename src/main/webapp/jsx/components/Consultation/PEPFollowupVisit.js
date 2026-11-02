@@ -318,43 +318,35 @@ const PEPFollowupVisit = props => {
     }
   };
 
-  // ── Noted side effects handler ──
-  // "No side effects" / "No STI symptoms/signs" must be mutually exclusive
-  // with every other option in their respective lists.
-  const NO_SIDE_EFFECTS_CODE = "PREP_SIDE_EFFECTS_NO_SIDE_EFFECTS";
-  const NO_STI_CODE = "SYNDROMIC_STI_SCREENING_NO_STI_SYMPTOMSSIGNS";
+  const sideEffectsOptions = useMemo(
+    () =>
+      (codeset?.PREP_SIDE_EFFECTS || []).map(effect => ({
+        value: effect?.code,
+        label: effect?.display,
+      })),
+    [codeset?.PREP_SIDE_EFFECTS]
+  );
 
-  const enforceExclusive = (prev, next, exclusiveCode) => {
-    const wasExclusive = prev?.includes(exclusiveCode);
-    const isExclusive = next?.includes(exclusiveCode);
-    if (isExclusive && !wasExclusive) return [exclusiveCode];
-    if (wasExclusive && next.length > 1) {
-      return next.filter(c => c !== exclusiveCode);
-    }
-    return next;
-  };
+  const syndromicStiOptions = useMemo(
+    () =>
+      (codeset?.SYNDROMIC_STI_SCREENING || []).map(item => ({
+        value: item?.code,
+        label: item?.display,
+      })),
+    [codeset?.SYNDROMIC_STI_SCREENING]
+  );
 
   const handleNotedSideEffectsChange = selected => {
-    const finalSelection = enforceExclusive(
-      notedSideEffects,
-      selected,
-      NO_SIDE_EFFECTS_CODE
-    );
-    setNotedSideEffects(finalSelection);
+    setNotedSideEffects(selected);
     if (formikRef.current) {
-      formikRef.current.setFieldValue("pepNotedSideEffects", finalSelection);
+      formikRef.current.setFieldValue("pepNotedSideEffects", selected);
     }
   };
 
   const handleSyndromicStiChange = selected => {
-    const finalSelection = enforceExclusive(
-      syndromicStiSelected,
-      selected,
-      NO_STI_CODE
-    );
-    setSyndromicStiSelected(finalSelection);
+    setSyndromicStiSelected(selected);
     if (formikRef.current) {
-      formikRef.current.setFieldValue("syndromicStiScreening", finalSelection);
+      formikRef.current.setFieldValue("syndromicStiScreening", selected);
     }
   };
 
@@ -1110,10 +1102,7 @@ const PEPFollowupVisit = props => {
                         <FormGroup>
                           <FormLabelName>Noted Side Effects <span style={{ color: "red" }}> *</span></FormLabelName>
                           <DualListBox
-                            options={codeset.PREP_SIDE_EFFECTS.map(effect => ({
-                              value: effect?.code,
-                              label: effect?.display,
-                            }))}
+                            options={sideEffectsOptions}
                             selected={notedSideEffects}
                             onChange={handleNotedSideEffectsChange}
                             disabled={disabledField}
@@ -1128,10 +1117,7 @@ const PEPFollowupVisit = props => {
                         <FormGroup>
                           <FormLabelName>Syndromic STI Screening <span style={{ color: "red" }}> *</span></FormLabelName>
                           <DualListBox
-                            options={codeset.SYNDROMIC_STI_SCREENING.map(item => ({
-                              value: item?.code,
-                              label: item?.display,
-                            }))}
+                            options={syndromicStiOptions}
                             selected={syndromicStiSelected}
                             onChange={handleSyndromicStiChange}
                             disabled={disabledField}

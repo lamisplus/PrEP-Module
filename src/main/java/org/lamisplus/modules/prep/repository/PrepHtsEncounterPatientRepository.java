@@ -167,8 +167,9 @@ public interface PrepHtsEncounterPatientRepository extends JpaRepository<Person,
             "    AND (\n" +
             "         hts.observation->>'" + HtsObservationKeys.KEY_CONFIRMATORY_HIV_TEST + "' = '"
                     + HtsObservationKeys.CONFIRMATORY_HIV_TEST_NEGATIVE + "'\n" +
-            "      OR hts.observation->>'" + HtsObservationKeys.KEY_INITIAL_HIV_TEST + "' = '"
-                    + HtsObservationKeys.INITIAL_HIV_TEST_NEGATIVE + "'\n" +
+            "      OR hts.observation->>'" + HtsObservationKeys.KEY_INITIAL_HIV_TEST + "' IN ('"
+                    + HtsObservationKeys.INITIAL_HIV_TEST_NEGATIVE + "', '"
+                    + HtsObservationKeys.HIV_TEST_RESULT_NEGATIVE + "')\n" +
             "      OR hts.observation->>'" + HtsObservationKeys.KEY_HIV_EARLY_DETECT_RESULT + "' IN ('"
                     + HtsObservationKeys.EARLY_DETECT_ANTIBODY_REACTIVE + "', '"
                     + HtsObservationKeys.EARLY_DETECT_ANTIGEN_REACTIVE + "', '"
@@ -242,7 +243,7 @@ public interface PrepHtsEncounterPatientRepository extends JpaRepository<Person,
             FROM_AND_JOINS +
             WHERE_FILTERS +
             "AND (p.first_name ILIKE '%' || ?3 || '%'\n" +
-            "     OR p.full_name ILIKE '%' || ?3 || '%'\n" +
+            "     OR (COALESCE(p.first_name, '') || ' ' || COALESCE(p.surname, '')) ILIKE '%' || ?3 || '%'\n" +
             "     OR p.surname ILIKE '%' || ?3 || '%'\n" +
             "     OR p.other_name ILIKE '%' || ?3 || '%'\n" +
             "     OR p.hospital_number ILIKE ?3 || '%'\n" +
@@ -254,7 +255,7 @@ public interface PrepHtsEncounterPatientRepository extends JpaRepository<Person,
                     COUNT_FROM +
                     WHERE_FILTERS +
                     "AND (p.first_name ILIKE '%' || ?3 || '%'\n" +
-                    "     OR p.full_name ILIKE '%' || ?3 || '%'\n" +
+                    "     OR (COALESCE(p.first_name, '') || ' ' || COALESCE(p.surname, '')) ILIKE '%' || ?3 || '%'\n" +
                     "     OR p.surname ILIKE '%' || ?3 || '%'\n" +
                     "     OR p.other_name ILIKE '%' || ?3 || '%'\n" +
                     "     OR p.hospital_number ILIKE ?3 || '%'\n" +
@@ -348,8 +349,9 @@ public interface PrepHtsEncounterPatientRepository extends JpaRepository<Person,
             "AND (\n" +
             "     hts.observation->>'" + HtsObservationKeys.KEY_CONFIRMATORY_HIV_TEST + "' = '"
                     + HtsObservationKeys.CONFIRMATORY_HIV_TEST_NEGATIVE + "'\n" +
-            "  OR hts.observation->>'" + HtsObservationKeys.KEY_INITIAL_HIV_TEST + "' = '"
-                    + HtsObservationKeys.INITIAL_HIV_TEST_NEGATIVE + "'\n" +
+            "  OR hts.observation->>'" + HtsObservationKeys.KEY_INITIAL_HIV_TEST + "' IN ('"
+                    + HtsObservationKeys.INITIAL_HIV_TEST_NEGATIVE + "', '"
+                    + HtsObservationKeys.HIV_TEST_RESULT_NEGATIVE + "')\n" +
             "  OR LOWER(TRIM(hts.observation->>'finalHivTestResult')) = 'negative'\n" +
             "  OR hts.observation->>'" + HtsObservationKeys.KEY_HIV_EARLY_DETECT_RESULT + "' IN ('"
                     + HtsObservationKeys.EARLY_DETECT_ANTIBODY_REACTIVE + "', '"
@@ -363,6 +365,7 @@ public interface PrepHtsEncounterPatientRepository extends JpaRepository<Person,
     String LITE_SEARCH =
             "AND (p.first_name ILIKE '%' || ?3 || '%' OR p.surname ILIKE '%' || ?3 || '%'\n" +
             "     OR p.other_name ILIKE '%' || ?3 || '%'\n" +
+            "     OR (COALESCE(p.first_name, '') || ' ' || COALESCE(p.surname, '')) ILIKE '%' || ?3 || '%'\n" +
             "     OR p.hospital_number ILIKE ?3 || '%' OR hts.client_code ILIKE ?3 || '%')\n";
 
     String LITE_COUNT_HEAD =

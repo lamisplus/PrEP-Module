@@ -4,6 +4,7 @@ import { Menu, Popup } from "semantic-ui-react";
 import ProtectedComponent from "../PrepServices/ProtectedComponent";
 import { useAuth } from "../../../context/AuthProvider/AuthProvider";
 import { isTargetDetected } from "../../constants/viralLoad";
+import { fromEnrollmentTypeCode } from "../../constants/enrollmentType";
 
 function SubMenu(props) {
   const { userPermissions } = useAuth();
@@ -79,7 +80,9 @@ function SubMenu(props) {
     enrollmentType: patientDetailCopy.enrollmentType || "",
   };
 
-  const effectiveType = screeningType || patientObj?.enrollmentType || "";
+  const effectiveType = fromEnrollmentTypeCode(
+    screeningType || patientObj?.enrollmentType || ""
+  );
   const isPEP = effectiveType === "PEP";
   const isPrEP = effectiveType === "PrEP";
   const typeLabel = isPEP ? "PEP" : "PrEP";

@@ -18,6 +18,7 @@ import { toHivTestResultCode } from "../../../Utils/htsResultMapper";
 import { extractErrorMessage } from "../../../Utils/extractErrorMessage";
 import { isValidHtsEncounter, normalizeHtsObservation } from "../../../Utils/htsEncounter";
 import HtsWarningModal from "../../../Reusables/HtsWarningModal";
+import { fromEnrollmentTypeCode } from "../../constants/enrollmentType";
 import { Message, Dropdown } from "semantic-ui-react";
 import "react-toastify/dist/ReactToastify.css";
 import "../../../css/toast-theme.css";
@@ -173,7 +174,6 @@ export const LiverFunctionTest = ({
 
 const BasicInfo = props => {
   const classes = useStyles();
-  const screeningType = props.activeContent?.screeningType || '';
   const [disabledField, setSisabledField] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
@@ -189,7 +189,7 @@ const BasicInfo = props => {
     clientHtsCode: "",
     htsEncounterUuid: "",
     counselingType: "",
-    category: screeningType,
+    category: props.activeContent?.screeningType || "",
     drugUseHistory: [],
     hivTesting: {},
     useDrugSexualPerformance: "",
@@ -213,6 +213,13 @@ const BasicInfo = props => {
     receivedPrepFirstTimeThisYear: "",
     score: 0,
   });
+
+  const screeningType = fromEnrollmentTypeCode(
+    objValues?.category ||
+      props.activeContent?.screeningType ||
+      props.patientDetail?.enrollmentType ||
+      ""
+  );
 
   // The Patient tab now ships the latest HTS encounter with each row. When
   // present, Client's HTS Code / Pregnancy Status / HIV Test Result at Visit
