@@ -33,7 +33,7 @@ import { makeStyles } from '@material-ui/core/styles'
 import "@reach/menu-button/styles.css";
 import { Modal } from "react-bootstrap";
 import { Dropdown, Button, Menu, Icon } from 'semantic-ui-react'
-import { getPepRegimenOptions, fetchPrepRegimens } from './codesets'
+import { fetchPrepRegimens } from './codesets'
 import { displayRegimen } from "../../../Utils/regimenDisplay";
 import useRegimenLookup from "../../../hooks/useRegimenLookup";
 
