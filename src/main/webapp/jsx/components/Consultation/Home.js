@@ -27,7 +27,7 @@ import SaveIcon from "@material-ui/icons/Save";
 import AddIcon from "@mui/icons-material/Add";
 import axios from "axios";
 import moment from "moment";
-import { toast } from "react-toastify";
+import { formToast as toast } from "../../constants/formToast";
 import Divider from "@mui/material/Divider";
 import { TiTrash } from "react-icons/ti";
 import DualListBox from "react-dual-listbox";
@@ -359,7 +359,7 @@ const ClinicVisit = (props) => {
     if (!currentDate) return;
     try {
       const response = await axios.get(
-        `${baseUrl}prep-followup-visit/checkEnableCab/${
+        `${baseUrl}prep-followup-visit/check-cab-la/${
           props.patientObj.personId || props.patientObj.id
         }/${currentDate}`,
         { headers: { Authorization: `Bearer ${token}` } }
@@ -896,8 +896,7 @@ const ClinicVisit = (props) => {
       );
       if (isDuplicate) {
         toast.error(
-          "This test has already been added. Please edit the existing entry instead.",
-          { position: toast.POSITION.BOTTOM_CENTER }
+          "This test has already been added. Please edit the existing entry instead."
         );
         return;
       }
@@ -1184,46 +1183,35 @@ const ClinicVisit = (props) => {
     }
   }, [patientDto, formInitialValues]);
 
-  // ── Noted side effects handler ──
-  // "No side effects" must be mutually exclusive with every other side-effect option.
-  const NO_SIDE_EFFECTS_CODE = "PREP_SIDE_EFFECTS_NO_SIDE_EFFECTS";
-  const NO_STI_CODE = "SYNDROMIC_STI_SCREENING_NO_STI_SYMPTOMSSIGNS";
+  const sideEffectsOptions = useMemo(
+    () =>
+      (codeset?.PREP_SIDE_EFFECTS || []).map((effect) => ({
+        value: effect?.code,
+        label: effect?.display,
+      })),
+    [codeset?.PREP_SIDE_EFFECTS]
+  );
 
-  const enforceExclusive = (prev, next, exclusiveCode) => {
-    const wasExclusive = prev?.includes(exclusiveCode);
-    const isExclusive = next?.includes(exclusiveCode);
-    if (isExclusive && !wasExclusive) {
-      // user just selected the exclusive option — drop everything else
-      return [exclusiveCode];
-    }
-    if (wasExclusive && next.length > 1) {
-      // user added other options while exclusive was set — drop the exclusive one
-      return next.filter((c) => c !== exclusiveCode);
-    }
-    return next;
-  };
+  const syndromicStiOptions = useMemo(
+    () =>
+      (codeset?.SYNDROMIC_STI_SCREENING || []).map((item) => ({
+        value: item?.code,
+        label: item?.display,
+      })),
+    [codeset?.SYNDROMIC_STI_SCREENING]
+  );
 
   const handleNotedSideEffectsChange = (selected) => {
-    const finalSelection = enforceExclusive(
-      notedSideEffects,
-      selected,
-      NO_SIDE_EFFECTS_CODE
-    );
-    setNotedSideEffects(finalSelection);
+    setNotedSideEffects(selected);
     if (formikRef.current) {
-      formikRef.current.setFieldValue("notedSideEffects", finalSelection);
+      formikRef.current.setFieldValue("notedSideEffects", selected);
     }
   };
 
   const handleSyndromicStiChange = (selected) => {
-    const finalSelection = enforceExclusive(
-      syndromicStiSelected,
-      selected,
-      NO_STI_CODE
-    );
-    setSyndromicStiSelected(finalSelection);
+    setSyndromicStiSelected(selected);
     if (formikRef.current) {
-      formikRef.current.setFieldValue("syndromicStiScreening", finalSelection);
+      formikRef.current.setFieldValue("syndromicStiScreening", selected);
     }
   };
 
@@ -1257,7 +1245,6 @@ const ClinicVisit = (props) => {
   function handleError(error) {
     setSaving(false);
     toast.error(extractErrorMessage(error), {
-      position: toast.POSITION.BOTTOM_CENTER,
     });
   }
 
@@ -1313,7 +1300,7 @@ const ClinicVisit = (props) => {
     }
     if (manualErrors.length > 0) {
       manualErrors.forEach((msg) =>
-        toast.error(msg, { position: toast.POSITION.BOTTOM_CENTER })
+        toast.error(msg)
       );
       return;
     }
@@ -1352,8 +1339,7 @@ const ClinicVisit = (props) => {
     if (!resolvedEnrollmentUuid) {
       setSaving(false);
       toast.error(
-        "No PrEP enrollment found for this patient. Enroll the patient before recording a clinic visit.",
-        { position: toast.POSITION.BOTTOM_CENTER }
+        "No PrEP enrollment found for this patient. Enroll the patient before recording a clinic visit."
       );
       return;
     }
@@ -1382,7 +1368,6 @@ const ClinicVisit = (props) => {
         );
         setSaving(false);
         toast.success("PrEP Follow-up visit updated successfully!", {
-          position: toast.POSITION.BOTTOM_CENTER,
         });
         props.setActiveContent({
           ...props.activeContent,
@@ -1400,7 +1385,6 @@ const ClinicVisit = (props) => {
         });
         setSaving(false);
         toast.success("PrEP Follow-up visit saved successfully!", {
-          position: toast.POSITION.BOTTOM_CENTER,
         });
         props.setActiveContent({
           ...props.activeContent,
@@ -1882,12 +1866,7 @@ const ClinicVisit = (props) => {
                             <span style={{ color: "red" }}> *</span>
                           </FormLabelName>
                           <DualListBox
-                            options={codeset.PREP_SIDE_EFFECTS.map(
-                              (effect) => ({
-                                value: effect?.code,
-                                label: effect?.display,
-                              })
-                            )}
+                            options={sideEffectsOptions}
                             selected={notedSideEffects}
                             onChange={handleNotedSideEffectsChange}
                             disabled={disabledField}
@@ -1926,12 +1905,7 @@ const ClinicVisit = (props) => {
                             <span style={{ color: "red" }}> *</span>
                           </FormLabelName>
                           <DualListBox
-                            options={codeset.SYNDROMIC_STI_SCREENING.map(
-                              (item) => ({
-                                value: item?.code,
-                                label: item?.display,
-                              })
-                            )}
+                            options={syndromicStiOptions}
                             selected={syndromicStiSelected}
                             onChange={handleSyndromicStiChange}
                             disabled={disabledField}

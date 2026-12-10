@@ -25,7 +25,7 @@ import SaveIcon from "@material-ui/icons/Save";
 import AddIcon from "@mui/icons-material/Add";
 import axios from "axios";
 import moment from "moment";
-import { toast } from "react-toastify";
+import { formToast as toast } from "../../constants/formToast";
 import DualListBox from "react-dual-listbox";
 import "react-dual-listbox/lib/react-dual-listbox.css";
 import { useStyles } from "../../../hooks/styles/prepVisit/useStyle";
@@ -318,43 +318,35 @@ const PEPFollowupVisit = props => {
     }
   };
 
-  // ── Noted side effects handler ──
-  // "No side effects" / "No STI symptoms/signs" must be mutually exclusive
-  // with every other option in their respective lists.
-  const NO_SIDE_EFFECTS_CODE = "PREP_SIDE_EFFECTS_NO_SIDE_EFFECTS";
-  const NO_STI_CODE = "SYNDROMIC_STI_SCREENING_NO_STI_SYMPTOMSSIGNS";
+  const sideEffectsOptions = useMemo(
+    () =>
+      (codeset?.PREP_SIDE_EFFECTS || []).map(effect => ({
+        value: effect?.code,
+        label: effect?.display,
+      })),
+    [codeset?.PREP_SIDE_EFFECTS]
+  );
 
-  const enforceExclusive = (prev, next, exclusiveCode) => {
-    const wasExclusive = prev?.includes(exclusiveCode);
-    const isExclusive = next?.includes(exclusiveCode);
-    if (isExclusive && !wasExclusive) return [exclusiveCode];
-    if (wasExclusive && next.length > 1) {
-      return next.filter(c => c !== exclusiveCode);
-    }
-    return next;
-  };
+  const syndromicStiOptions = useMemo(
+    () =>
+      (codeset?.SYNDROMIC_STI_SCREENING || []).map(item => ({
+        value: item?.code,
+        label: item?.display,
+      })),
+    [codeset?.SYNDROMIC_STI_SCREENING]
+  );
 
   const handleNotedSideEffectsChange = selected => {
-    const finalSelection = enforceExclusive(
-      notedSideEffects,
-      selected,
-      NO_SIDE_EFFECTS_CODE
-    );
-    setNotedSideEffects(finalSelection);
+    setNotedSideEffects(selected);
     if (formikRef.current) {
-      formikRef.current.setFieldValue("pepNotedSideEffects", finalSelection);
+      formikRef.current.setFieldValue("pepNotedSideEffects", selected);
     }
   };
 
   const handleSyndromicStiChange = selected => {
-    const finalSelection = enforceExclusive(
-      syndromicStiSelected,
-      selected,
-      NO_STI_CODE
-    );
-    setSyndromicStiSelected(finalSelection);
+    setSyndromicStiSelected(selected);
     if (formikRef.current) {
-      formikRef.current.setFieldValue("syndromicStiScreening", finalSelection);
+      formikRef.current.setFieldValue("syndromicStiScreening", selected);
     }
   };
 
@@ -370,7 +362,7 @@ const PEPFollowupVisit = props => {
     if (editingHivTestIndex === null) {
       const isDuplicate = hivTestEntries.some(t => t.test === hivTestInput.test);
       if (isDuplicate) {
-        toast.error("This test has already been added. Please edit the existing entry instead.", { position: toast.POSITION.BOTTOM_CENTER });
+        toast.error("This test has already been added. Please edit the existing entry instead.");
         return;
       }
     }
@@ -654,7 +646,6 @@ const PEPFollowupVisit = props => {
   function handleError(error) {
     setSaving(false);
     toast.error(extractErrorMessage(error), {
-      position: toast.POSITION.BOTTOM_CENTER,
     });
   }
 
@@ -677,7 +668,7 @@ const PEPFollowupVisit = props => {
     // The 1st/2nd/3rd follow-up HIV results are auto-populated, not entered, so
     // there's no "at least one entry" requirement any more.
     if (manualErrors.length > 0) {
-      manualErrors.forEach(msg => toast.error(msg, { position: toast.POSITION.BOTTOM_CENTER }));
+      manualErrors.forEach(msg => toast.error(msg));
       return;
     }
 
@@ -693,8 +684,7 @@ const PEPFollowupVisit = props => {
         toast.error(
           "The selected HTS result must be dated later than the PEP initiation. " +
             "A follow-up visit happens after initiation — please register a new HTS " +
-            "with a later date and select it.",
-          { position: toast.POSITION.BOTTOM_CENTER }
+            "with a later date and select it."
         );
         return;
       }
@@ -738,8 +728,7 @@ const PEPFollowupVisit = props => {
     if (!resolvedEnrollmentUuid) {
       setSaving(false);
       toast.error(
-        "No PEP enrollment found for this patient. Enroll the patient before recording a follow-up visit.",
-        { position: toast.POSITION.BOTTOM_CENTER }
+        "No PEP enrollment found for this patient. Enroll the patient before recording a follow-up visit."
       );
       return;
     }
@@ -757,7 +746,6 @@ const PEPFollowupVisit = props => {
         );
         setSaving(false);
         toast.success("PEP Follow-up visit updated successfully!", {
-          position: toast.POSITION.BOTTOM_CENTER,
         });
         // Refresh the dashboard's patientDetail so the STATUS chip reflects
         // the saved visit immediately (was stale until next grid visit).
@@ -778,7 +766,6 @@ const PEPFollowupVisit = props => {
         });
         setSaving(false);
         toast.success("PEP Follow-up visit saved successfully!", {
-          position: toast.POSITION.BOTTOM_CENTER,
         });
         if (props.PatientObject) await props.PatientObject();
         props.setActiveContent({
@@ -1115,10 +1102,7 @@ const PEPFollowupVisit = props => {
                         <FormGroup>
                           <FormLabelName>Noted Side Effects <span style={{ color: "red" }}> *</span></FormLabelName>
                           <DualListBox
-                            options={codeset.PREP_SIDE_EFFECTS.map(effect => ({
-                              value: effect?.code,
-                              label: effect?.display,
-                            }))}
+                            options={sideEffectsOptions}
                             selected={notedSideEffects}
                             onChange={handleNotedSideEffectsChange}
                             disabled={disabledField}
@@ -1133,10 +1117,7 @@ const PEPFollowupVisit = props => {
                         <FormGroup>
                           <FormLabelName>Syndromic STI Screening <span style={{ color: "red" }}> *</span></FormLabelName>
                           <DualListBox
-                            options={codeset.SYNDROMIC_STI_SCREENING.map(item => ({
-                              value: item?.code,
-                              label: item?.display,
-                            }))}
+                            options={syndromicStiOptions}
                             selected={syndromicStiSelected}
                             onChange={handleSyndromicStiChange}
                             disabled={disabledField}

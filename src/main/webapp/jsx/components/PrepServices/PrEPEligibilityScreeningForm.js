@@ -9,7 +9,7 @@ import {
   makeStyles,
   Button as MatButton,
 } from "@material-ui/core";
-import { toast } from "react-toastify";
+import { formToast as toast } from "../../constants/formToast";
 import "react-widgets/dist/css/react-widgets.css";
 import { token, url as baseUrl } from "../../../api";
 import "react-phone-input-2/lib/style.css";
@@ -18,8 +18,10 @@ import { toHivTestResultCode } from "../../../Utils/htsResultMapper";
 import { extractErrorMessage } from "../../../Utils/extractErrorMessage";
 import { isValidHtsEncounter, normalizeHtsObservation } from "../../../Utils/htsEncounter";
 import HtsWarningModal from "../../../Reusables/HtsWarningModal";
+import { fromEnrollmentTypeCode } from "../../constants/enrollmentType";
 import { Message, Dropdown } from "semantic-ui-react";
 import "react-toastify/dist/ReactToastify.css";
+import "../../../css/toast-theme.css";
 import "react-widgets/dist/css/react-widgets.css";
 import * as moment from "moment";
 import SaveIcon from "@material-ui/icons/Save";
@@ -172,7 +174,6 @@ export const LiverFunctionTest = ({
 
 const BasicInfo = props => {
   const classes = useStyles();
-  const screeningType = props.activeContent?.screeningType || '';
   const [disabledField, setSisabledField] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
@@ -188,7 +189,7 @@ const BasicInfo = props => {
     clientHtsCode: "",
     htsEncounterUuid: "",
     counselingType: "",
-    category: screeningType,
+    category: props.activeContent?.screeningType || "",
     drugUseHistory: [],
     hivTesting: {},
     useDrugSexualPerformance: "",
@@ -212,6 +213,13 @@ const BasicInfo = props => {
     receivedPrepFirstTimeThisYear: "",
     score: 0,
   });
+
+  const screeningType = fromEnrollmentTypeCode(
+    objValues?.category ||
+      props.activeContent?.screeningType ||
+      props.patientDetail?.enrollmentType ||
+      ""
+  );
 
   // The Patient tab now ships the latest HTS encounter with each row. When
   // present, Client's HTS Code / Pregnancy Status / HIV Test Result at Visit
@@ -747,7 +755,6 @@ const BasicInfo = props => {
             props.patientObj.hivresultAtVisit =
               hivTesting.hivTestResultAtvisit;
             toast.success(`${screeningType === 'PEP' ? 'PEP' : 'PrEP'} eligibility screening updated successfully! ✔`, {
-              position: toast.POSITION.BOTTOM_CENTER,
             });
             props.setActiveContent({
               ...props.activeContent,
@@ -770,7 +777,6 @@ const BasicInfo = props => {
             props.patientObj.hivresultAtVisit =
               hivTesting.hivTestResultAtvisit;
             toast.success(`${screeningType === 'PEP' ? 'PEP' : 'PrEP'} eligibility screening saved successfully! ✔`, {
-              position: toast.POSITION.BOTTOM_CENTER,
             });
             props.setActiveContent({
               ...props.activeContent,
@@ -817,7 +823,6 @@ const BasicInfo = props => {
         ? `Please fix: ${missing.join(", ")}`
         : "Please complete all required fields";
       toast.error(message, {
-        position: toast.POSITION.BOTTOM_CENTER,
       });
     }
   };
@@ -826,7 +831,7 @@ const BasicInfo = props => {
   // user-friendly string (e.g. "A PrEP/PEP eligibility screening has already
   // been recorded for this client on 13 May 2026.") via PrepErrors.
   const handleSaveError = error => {
-    toast.error(extractErrorMessage(error), { position: toast.POSITION.BOTTOM_CENTER });
+    toast.error(extractErrorMessage(error));
   };
 
   const isFemale = () => {

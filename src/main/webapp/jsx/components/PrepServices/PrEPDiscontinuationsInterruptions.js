@@ -4,7 +4,7 @@ import MatButton from "@material-ui/core/Button";
 import SaveIcon from "@material-ui/icons/Save";
 import CancelIcon from "@material-ui/icons/Cancel";
 import axios from "axios";
-import { toast } from "react-toastify";
+import { formToast as toast } from "../../constants/formToast";
 import { url as baseUrl, token } from "../../../api";
 import { fetchDiscontinuationCodesets } from "../../../apiCalls/hivPreventionCodesets";
 import { extractErrorMessage } from "../../../Utils/extractErrorMessage";
@@ -60,9 +60,9 @@ const PrEPDiscontinuationsInterruptions = props => {
   // --- Skip logic derived from current form state ---
   const isStopped = objValues.interruptionType?.toLowerCase().includes("stopped");
   const isDefault = objValues.interruptionType?.toLowerCase().includes("default");
-  const isDead = objValues.interruptionType?.toLowerCase().includes("dead");
-  const isReferred = objValues.interruptionType?.toLowerCase().includes("referred");
-  const isSeroconverted = objValues.interruptionType
+  const isDead = objValues.why?.toLowerCase().includes("dead");
+  const isReferred = objValues.why?.toLowerCase().includes("referred");
+  const isSeroconverted = objValues.why
     ?.toLowerCase().includes("seroconvert");
   // Each interruption type now has its own date input; the legacy
   // "showStoppedDefaultFields" lumping is gone so Default no longer reuses
@@ -286,6 +286,28 @@ const PrEPDiscontinuationsInterruptions = props => {
         causeOfDeath: "",
         dateClientReferredOut: "",
         facilityReferredTo: "",
+      }));
+      return;
+    }
+    if (name === "why") {
+      setErrors(prev => ({
+        ...prev,
+        dateClientDied: "",
+        sourceOfDeathInfo: "",
+        causeOfDeath: "",
+        dateClientReferredOut: "",
+        facilityReferredTo: "",
+        dateSeroConverted: "",
+      }));
+      setObjValues(prev => ({
+        ...prev,
+        [name]: value,
+        dateClientDied: "",
+        sourceOfDeathInfo: "",
+        causeOfDeath: "",
+        dateClientReferredOut: "",
+        facilityReferredTo: "",
+        dateSeroConverted: "",
       }));
       return;
     }
@@ -605,7 +627,7 @@ const PrEPDiscontinuationsInterruptions = props => {
                           disabled={disabledField}
                       >
                         <option value="">Select</option>
-                        {(codeset?.PREP_DISCONTINUATION_REASON || []).map(item => (
+                        {(codeset?.PREP_STATUS_STOPPED_REASON || []).map(item => (
                           <option key={item.code} value={item.code}>{item.display}</option>
                         ))}
                       </Input>
@@ -617,9 +639,7 @@ const PrEPDiscontinuationsInterruptions = props => {
                     </FormGroup>
                   </div>
 
-                  {/* Date of Restart: PEP-only and never required when PrEP is Stopped */}
-                  {isPEP && (
-                    <div className="form-group mb-3 col-md-6">
+                  <div className="form-group mb-3 col-md-6">
                       <FormGroup>
                         <Label>
                           Date of Restart (If Placed Back on Medication)
@@ -637,7 +657,6 @@ const PrEPDiscontinuationsInterruptions = props => {
                         />
                       </FormGroup>
                     </div>
-                  )}
                 </>
               )}
 
@@ -684,13 +703,32 @@ const PrEPDiscontinuationsInterruptions = props => {
                         disabled={disabledField}
                       >
                         <option value="">Select</option>
-                        {(codeset?.PREP_DISCONTINUATION_REASON || []).map(item => (
+                        {(codeset?.PREP_STATUS || []).map(item => (
                           <option key={item.code} value={item.code}>{item.display}</option>
                         ))}
                       </Input>
                       {errors.why !== "" ? (
                         <span className={classes.error}>{errors.why}</span>
                       ) : ""}
+                    </FormGroup>
+                  </div>
+
+                  <div className="form-group mb-3 col-md-6">
+                    <FormGroup>
+                      <Label>
+                        Date of Restart (If Placed Back on Medication)
+                      </Label>
+                      <Input
+                        type="date"
+                        name="dateRestartPlacedBackMedication"
+                        id="dateRestartPlacedBackMedication"
+                        onKeyDown={e => e.preventDefault()}
+                        min={minDate}
+                        max={today}
+                        onChange={handleInputChange}
+                        value={objValues.dateRestartPlacedBackMedication}
+                        disabled={disabledField}
+                      />
                     </FormGroup>
                   </div>
                 </>
@@ -796,7 +834,7 @@ const PrEPDiscontinuationsInterruptions = props => {
                         }}
                       >
                         <option value="">Select</option>
-                        {(codeset?.PREP_DISCONTINUATION_CAUSE_OF_DEATH || []).map(item => (
+                        {(codeset?.CAUSE_DEATH || []).map(item => (
                           <option key={item.code} value={item.code}>
                             {item.display}
                           </option>

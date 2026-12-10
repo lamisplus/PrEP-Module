@@ -35,6 +35,7 @@ application-debug.log
 /.nb-gradle/
 /build
 src/main/resources/views/static/hiv/
+src/main/resources/views/static/hiv-prevention/
 !**/src/main/**/build/
 !**/src/test/**/build/
 

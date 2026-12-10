@@ -25,6 +25,7 @@ import axios from "axios";
 import { url as baseUrl, token } from "./../../../api";
 import { useAuth } from "../../../context/AuthProvider/AuthProvider";
 import ProtectedComponent from "../PrepServices/ProtectedComponent";
+import { fromEnrollmentTypeCode } from "../../constants/enrollmentType";
 import { useLocation } from "react-router-dom/cjs/react-router-dom";
 import PatientVisits from "./PatientVisits";
 import ViralLoadWarningModal from "../../../Reusables/ViralLoadWarningModal";
@@ -186,7 +187,7 @@ function PatientCard(props) {
   // (route-passed screeningType always wins so PrEP enrollment tab shows PrEP forms even if patient is also enrolled in PEP)
   useEffect(() => {
     if (!screeningTypeFromRoute && patientDetail?.enrollmentType) {
-      setScreeningType(patientDetail.enrollmentType);
+      setScreeningType(fromEnrollmentTypeCode(patientDetail.enrollmentType));
     }
   }, [patientDetail]);
 

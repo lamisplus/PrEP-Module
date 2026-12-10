@@ -79,6 +79,7 @@ public interface PrepPepInitiationRepository extends JpaRepository<PrepPepInitia
             "LEFT JOIN prophylaxis_initiation pet ON pet.person_uuid = p.uuid AND CAST(pet.archived AS BOOLEAN) = false " +
             "WHERE p.archived = CAST(?1 AS INTEGER) AND p.facility_id=?2 AND (p.first_name ILIKE '%' || ?3 || '%' " +
             "OR p.surname ILIKE '%' || ?3 || '%' OR p.other_name ILIKE '%' || ?3 || '%' " +
+            "OR (COALESCE(p.first_name, '') || ' ' || COALESCE(p.surname, '')) ILIKE '%' || ?3 || '%' " +
             "OR p.hospital_number ILIKE ?3 || '%' OR pet.unique_id ILIKE ?3 || '%') " +
             "GROUP BY pet.unique_id, p.id, p.first_name, p.first_name, p.surname, p.other_name, p.hospital_number, p.date_of_birth, pet.person_uuid, pet.date_enrolled ", nativeQuery = true)
     Page<PrepClient> findAllPersonPrepBySearchParam(Boolean archived, Long facilityId, String search, Pageable pageable);
@@ -92,6 +93,7 @@ public interface PrepPepInitiationRepository extends JpaRepository<PrepPepInitia
             "LEFT JOIN prophylaxis_initiation pet ON pet.person_uuid = p.uuid AND CAST(pet.archived AS BOOLEAN) = false " +
             "WHERE p.archived = CAST(?1 AS INTEGER) AND p.facility_id=?2 AND (p.first_name ILIKE '%' || ?3 || '%' " +
             "OR p.surname ILIKE '%' || ?3 || '%' OR p.other_name ILIKE '%' || ?3 || '%' " +
+            "OR (COALESCE(p.first_name, '') || ' ' || COALESCE(p.surname, '')) ILIKE '%' || ?3 || '%' " +
             "OR p.hospital_number ILIKE ?3 || '%' OR pet.unique_id ILIKE ?3 || '%') " +
             "GROUP BY pet.unique_id, p.id, p.first_name, p.first_name, p.surname, p.other_name, p.hospital_number, p.date_of_birth, pet.person_uuid, pet.date_enrolled ", nativeQuery = true)
     List<PrepClient> findAllPersonPrepBySearchParam(Boolean archived, Long facilityId, String search);
@@ -231,7 +233,7 @@ public interface PrepPepInitiationRepository extends JpaRepository<PrepPepInitia
             "AND he.person_uuid IS NULL\n" +
             "AND (COALESCE(el_max.hivTestResult, '') NOT ILIKE '%Positive%')\n" +
             "AND (p.first_name ILIKE '%' || ?3 || '%'\n" +
-            "     OR p.full_name ILIKE '%' || ?3 || '%'\n" +
+            "     OR (COALESCE(p.first_name, '') || ' ' || COALESCE(p.surname, '')) ILIKE '%' || ?3 || '%'\n" +
             "     OR p.surname ILIKE '%' || ?3 || '%'\n" +
             "     OR p.other_name ILIKE '%' || ?3 || '%'\n" +
             "     OR p.hospital_number ILIKE ?3 || '%'\n" +
@@ -365,7 +367,7 @@ public interface PrepPepInitiationRepository extends JpaRepository<PrepPepInitia
             "AND (COALESCE(el_max.hivTestResult, '') NOT ILIKE '%Positive%')\n" +
             "AND pet.person_uuid IS NOT NULL\n" +
             "AND (p.first_name ILIKE '%' || ?3 || '%'\n" +
-            "     OR p.full_name ILIKE '%' || ?3 || '%'\n" +
+            "     OR (COALESCE(p.first_name, '') || ' ' || COALESCE(p.surname, '')) ILIKE '%' || ?3 || '%'\n" +
             "     OR p.surname ILIKE '%' || ?3 || '%'\n" +
             "     OR p.other_name ILIKE '%' || ?3 || '%'\n" +
             "     OR p.hospital_number ILIKE ?3 || '%'\n" +
@@ -499,7 +501,7 @@ public interface PrepPepInitiationRepository extends JpaRepository<PrepPepInitia
             "AND (COALESCE(el_max.hivTestResult, '') NOT ILIKE '%Positive%')\n" +
             "AND pet.person_uuid IS NOT NULL\n" +
             "AND (p.first_name ILIKE '%' || ?3 || '%'\n" +
-            "     OR p.full_name ILIKE '%' || ?3 || '%'\n" +
+            "     OR (COALESCE(p.first_name, '') || ' ' || COALESCE(p.surname, '')) ILIKE '%' || ?3 || '%'\n" +
             "     OR p.surname ILIKE '%' || ?3 || '%'\n" +
             "     OR p.other_name ILIKE '%' || ?3 || '%'\n" +
             "     OR p.hospital_number ILIKE ?3 || '%'\n" +
@@ -1296,7 +1298,7 @@ public interface PrepPepInitiationRepository extends JpaRepository<PrepPepInitia
             "AND (COALESCE(el_max.hivTestResult, '') NOT ILIKE '%Positive%')\n" +
             "AND pet.enrollment_type = '" + EnrollmentType.PEP + "'\n" +
             "AND (p.first_name ILIKE '%' || ?3 || '%'\n" +
-            "     OR p.full_name ILIKE '%' || ?3 || '%'\n" +
+            "     OR (COALESCE(p.first_name, '') || ' ' || COALESCE(p.surname, '')) ILIKE '%' || ?3 || '%'\n" +
             "     OR p.surname ILIKE '%' || ?3 || '%'\n" +
             "     OR p.other_name ILIKE '%' || ?3 || '%'\n" +
             "     OR p.hospital_number ILIKE ?3 || '%'\n" +
@@ -1522,7 +1524,7 @@ public interface PrepPepInitiationRepository extends JpaRepository<PrepPepInitia
     // finalHivTestResult. NULL-safe: absent keys evaluate to NULL, not true.
     String LATEST_HTS_POSITIVE =
             "(latest_hts.observation->>'confirmatoryHivTest' = 'HIV_CONFIRMATORY_TEST_RESULT_POSITIVE'\n" +
-            "         OR latest_hts.observation->>'initialHivTest' = 'STI_HIV_RESULT_POSITIVE'\n" +
+            "         OR latest_hts.observation->>'initialHivTest' IN ('STI_HIV_RESULT_POSITIVE', 'HIV_TEST_RESULT_POSITIVE')\n" +
             "         OR latest_hts.observation->>'finalHivTestResult' ILIKE '%positive%')";
 
     String PREP_STATUS_CASE =
@@ -1787,6 +1789,7 @@ public interface PrepPepInitiationRepository extends JpaRepository<PrepPepInitia
             "  AND (p.first_name ILIKE '%' || ?4 || '%'\n" +
             "       OR p.surname ILIKE '%' || ?4 || '%'\n" +
             "       OR p.other_name ILIKE '%' || ?4 || '%'\n" +
+            "       OR (COALESCE(p.first_name, '') || ' ' || COALESCE(p.surname, '')) ILIKE '%' || ?4 || '%'\n" +
             "       OR p.hospital_number ILIKE ?4 || '%'\n" +
             "       OR scr.unique_client_id ILIKE ?4 || '%'\n" +
             "       OR pet.unique_id ILIKE ?4 || '%')\n";
